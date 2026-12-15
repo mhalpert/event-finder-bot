@@ -47,6 +47,24 @@ CALENDARS = S.get("calendars") or {}
 USER_AGENT = "Mozilla/5.0 (event-finder-bot; read-only)"
 
 
+# Interest-driven regexes. Rules in the DB may say "@interests.<key>" instead of a literal regex; it is resolved here
+# from config/settings.json interests.<key> (a list of regex fragments, OR-ed with word boundaries). Empty list -> "" (rule skipped).
+EXTRA_SIGNALS = INTERESTS.get("extra_signals") or []
+JUNK_RE = re.compile(INTERESTS.get("junk_regex") or r"\b(psychic|tarot|earn \$|passive income|speed dating|singles)\b", re.I)
+
+
+def interest_regex(key: str) -> str:
+    words = [w for w in (INTERESTS.get(key) or []) if w]
+    return r"\b(" + "|".join(words) + r")\b" if words else ""
+
+
+def resolve_rx(rx):
+    """'@interests.topic_keywords' -> the owner's keyword regex; anything else is returned unchanged."""
+    if isinstance(rx, str) and rx.startswith("@interests."):
+        return interest_regex(rx.split(".", 1)[1])
+    return rx
+
+
 def page_id(name: str) -> str:
     return (PAGES.get(name) or {}).get("canvas_id", "")
 

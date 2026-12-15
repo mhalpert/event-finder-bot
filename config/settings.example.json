@@ -1,5 +1,5 @@
 {
-  "_comment": "EXAMPLE values (Austin, TX) so a fresh install builds and renders. Onboarding writes config/settings.json with the owner's real answers. config/settings.json is git-ignored.",
+  "_comment": "EXAMPLE values (AI/tech interests; a design profile is in config/examples/design-austin/). Onboarding writes config/settings.json with the owner's real answers; interests.* drive sources AND scoring (topic gate, signals, preferences). config/settings.json is git-ignored.",
   "bot_name": "Event Finder",
   "home_city": "Austin, TX",
   "timezone": "America/Chicago",
@@ -53,7 +53,57 @@
       "science-and-tech--events",
       "ai"
     ],
-    "exclude_regex": "\\b(crypto\\w*|web3|blockchain|nft\\w*|defi|bitcoin|ethereum|solana|memecoin\\w*)\\b"
+    "exclude_regex": "\\b(crypto\\w*|web3|blockchain|nft\\w*|defi|bitcoin|ethereum|solana|memecoin\\w*)\\b",
+    "topic_keywords": [
+      "ai",
+      "artificial intelligence",
+      "llms?",
+      "gpt\\w*",
+      "agents?",
+      "agentic",
+      "machine learning",
+      "ml",
+      "data",
+      "software",
+      "developers?",
+      "engineer\\w*",
+      "coding",
+      "code",
+      "startups?",
+      "founders?",
+      "builders?",
+      "product",
+      "saas",
+      "tech\\w*",
+      "hackathons?",
+      "demo",
+      "automation",
+      "cloud",
+      "robot\\w*",
+      "api",
+      "open source"
+    ],
+    "avoid_keywords": [
+      "intro to",
+      "beginners?",
+      "101"
+    ],
+    "formats_want": [
+      "demo",
+      "hackathon",
+      "workshop"
+    ],
+    "formats_avoid": [],
+    "extra_signals": [
+      {
+        "name": "infra_technical",
+        "regex": "kubernetes|devops|\\bsre\\b|platform engineering",
+        "points": -1,
+        "cap": null,
+        "why": "infrastructure-heavy (edit if you like these)"
+      }
+    ],
+    "junk_regex": "\\b(psychic|tarot|yoga|bootcamp|webinar|certification|earn \\$|passive income|speed dating|singles)\\b"
   },
   "registration_email": "you@example.com",
   "work_email": "",

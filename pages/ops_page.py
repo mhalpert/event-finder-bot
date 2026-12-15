@@ -64,7 +64,9 @@ def main():
         ans = json.loads(ans or "{}")
     data = dict(
         asof=datetime.now(CFG.TZ).strftime("%b %-d, %Y, %-I:%M %p ") + CFG.TZ_LABEL,
-        bot=CFG.BOT_NAME, city=CFG.HOME_CITY, tz=CFG.TZ_LABEL, interests=CFG.INTERESTS.get("summary") or "events",
+        bot=CFG.BOT_NAME, city=CFG.HOME_CITY, tz=CFG.TZ_LABEL, interests=" · ".join(filter(None, [CFG.INTERESTS.get("summary") or "events",
+                     ("keywords: " + ", ".join(CFG.INTERESTS.get("topic_keywords") or [])) if CFG.INTERESTS.get("topic_keywords") else "",
+                     ("avoid: " + ", ".join(CFG.INTERESTS.get("avoid_keywords") or [])) if CFG.INTERESTS.get("avoid_keywords") else ""])),
         commute=S.get("commute_note") or "", priority=S.get("priority_commitments") or [],
         offLimits=(S.get("calendars") or {}).get("off_limits") or [], busyCals=len((S.get("calendars") or {}).get("busy") or []),
         assistant=bool((S.get("assistant") or {}).get("enabled")),

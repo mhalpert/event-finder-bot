@@ -50,6 +50,7 @@ def pool_dedupe(cands):
             if abs((M.etdate(k["iso"]) - d).days) > 0: continue
             if (norm_url(c["url"]) and norm_url(c["url"]) == norm_url(k["url"])) or sim(c["title"], k["title"]) >= 0.6:
                 k.setdefault("also_in", []).append(c["src"])
+                if c.get("feed") in J.PICKED_FEEDS: k["feed"] = c["feed"]   # keep "from a calendar the owner picked"
                 for f in ("venue", "organizer", "cost"):   # fill gaps from the duplicate
                     if not k.get(f) and c.get(f): k[f] = c[f]
                 break

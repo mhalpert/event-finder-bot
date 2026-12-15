@@ -1,0 +1,148 @@
+{
+  "bot_name": "Event Finder",
+  "home_city": "Austin, TX",
+  "timezone": "America/Chicago",
+  "tz_label": "CT",
+  "geo": {
+    "lat": 30.2672,
+    "lon": -97.7431,
+    "radius_miles": 15
+  },
+  "city_names": [
+    "Austin",
+    "Round Rock",
+    "Cedar Park",
+    "Pflugerville"
+  ],
+  "city_match": [
+    "Austin",
+    ", TX\\b",
+    "Round Rock",
+    "Cedar Park",
+    "Pflugerville",
+    "ATX"
+  ],
+  "title_stopwords": "austin atx tx",
+  "luma_city": {
+    "name": "Austin",
+    "slug": "austin"
+  },
+  "eventbrite_place": "tx--austin",
+  "cerebral_valley_city": "Austin",
+  "include_remote": true,
+  "horizon_days": 42,
+  "interests": {
+    "summary": "Design events: UX/product design, UI, design systems, Figma, brand/graphic design, creative/design meetups, design + AI",
+    "luma_categories": [
+      "cat-AzVAf6VmE9JEre4",
+      "cat-tech"
+    ],
+    "meetup_queries": [
+      "UX design",
+      "product design",
+      "UI design",
+      "design systems",
+      "Figma",
+      "graphic design",
+      "branding",
+      "creative",
+      "designers",
+      "accessibility"
+    ],
+    "meetup_category": "",
+    "eventbrite_slugs": [
+      "design--events",
+      "ux-design",
+      "graphic-design",
+      "figma",
+      "branding"
+    ],
+    "exclude_regex": "\\b(crypto\\w*|web3|blockchain|nft\\w*|defi|bitcoin|ethereum|solana|memecoin\\w*)\\b",
+    "topic_keywords": [
+      "design(ers?|ing)?",
+      "ux",
+      "ui",
+      "figma",
+      "framer",
+      "webflow",
+      "user research",
+      "usability",
+      "accessibility",
+      "a11y",
+      "branding",
+      "brand (design|identity|strategy)",
+      "graphic",
+      "typograph\\w*",
+      "illustrat\\w*",
+      "portfolio",
+      "prototyp\\w*",
+      "interaction design",
+      "motion design",
+      "visual design",
+      "art direction",
+      "information architecture",
+      "service design",
+      "content strategy",
+      "creative (meetup|community|mornings|mass|directors?)",
+      "creatives"
+    ],
+    "avoid_keywords": [
+      "board games?",
+      "playtest\\w*",
+      "play testing",
+      "tabletop"
+    ],
+    "formats_want": [
+      "workshop",
+      "talk",
+      "portfolio review",
+      "critique"
+    ],
+    "formats_avoid": [],
+    "extra_signals": [
+      {
+        "name": "design_community",
+        "regex": "aiga|friends of figma|creativemornings|uxpa|ixda|design systems community|world ia day",
+        "points": 2,
+        "cap": null,
+        "why": "known design community organizer"
+      }
+    ],
+    "junk_regex": "\\b(psychic|tarot|earn \\$|passive income|speed dating|singles|paint (and|&) sip|sip (and|&) paint)\\b"
+  },
+  "registration_email": "you@example.com",
+  "work_email": "",
+  "commute_note": "",
+  "priority_commitments": [
+    "job interviews"
+  ],
+  "calendars": {
+    "busy": [
+      "primary"
+    ],
+    "freebusy": [],
+    "off_limits": [],
+    "add_confirmed_to": "primary"
+  },
+  "assistant": {
+    "enabled": false,
+    "name": "",
+    "contact": ""
+  },
+  "overrides_sheet_id": "",
+  "pages": {
+    "calendar": {
+      "canvas_id": "",
+      "url": ""
+    },
+    "runlog": {
+      "canvas_id": "",
+      "url": ""
+    },
+    "ops": {
+      "canvas_id": "",
+      "url": ""
+    }
+  },
+  "_comment": "EXAMPLE design profile (tested end to end in Austin, Dec 2026). Copy to config/settings.json and change the personal fields."
+}

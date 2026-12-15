@@ -46,16 +46,16 @@ def ics_iso(s):
     return base + "Z" if s.endswith("Z") else datetime.fromisoformat(base).replace(tzinfo=TZ).isoformat()
 
 
-def cand(src, title, iso, url, venue="", cost="", remote=False, organizer="", raw=""):
-    return dict(src=src, title=clip(title, 140), iso=iso, url=url or "", venue=clip(venue, 160), cost=cost or "", remote=bool(remote), organizer=clip(organizer, 90), raw=clip(raw, 400))
+def cand(src, title, iso, url, venue="", cost="", remote=False, organizer="", raw="", feed=""):
+    return dict(src=src, feed=feed or src, title=clip(title, 140), iso=iso, url=url or "", venue=clip(venue, 160), cost=cost or "", remote=bool(remote), organizer=clip(organizer, 90), raw=clip(raw, 400))
 
 
 def luma_discover():
     for e in load("luma_discover", "events"):
-        host = re.sub(r"\s*\(.*?\)", "", (e.get("hosts") or [e.get("calendar") or ""])[0] or "").strip()
+        host = re.sub(r"\s*\(.*?\)", "", ([h for h in (e.get("hosts") or []) if h] or [e.get("calendar") or ""])[0] or "").strip()
         yield cand("luma", e["title"], e["start_utc"].replace(".000Z", "Z"), e["url"], e.get("address") or e.get("venue") or e.get("city") or "",
                    "Free" if e.get("free") else "", e.get("online"), host or e.get("calendar") or "",
-                   " ".join(filter(None, [e["title"], e.get("calendar"), ", ".join(e.get("hosts") or [])])))
+                   " ".join(filter(None, [e["title"], e.get("calendar"), ", ".join(h for h in (e.get("hosts") or []) if h)])), feed="luma_discover")
 
 
 UNPLACED = []   # calendar events whose location is blank or elsewhere (global series): not local, not a gap
@@ -67,7 +67,7 @@ def luma_ics():
         if not CFG.city_match(loc) and not e.get("local_calendar"):
             UNPLACED.append(e["title"]); continue
         yield cand("luma", e["title"], ics_iso(e["start"]), e.get("url"), loc, "", ONLINE_RE.search(loc) is not None,
-                   e.get("calendar") or "", (e["title"] + " " + (e.get("desc") or "")))
+                   e.get("calendar") or "", (e["title"] + " " + (e.get("desc") or "")), feed="luma_calendar")
 
 
 def ics_feeds():
@@ -101,7 +101,7 @@ def main():
     now = datetime.now(TZ)
     lo, hi = now.date(), (now + timedelta(days=a.days)).date()
     out, bad = [], 0
-    for gen in (luma_discover, luma_ics, ics_feeds, meetup, eventbrite, cerebral_valley):
+    for gen in (luma_ics, ics_feeds, luma_discover, meetup, eventbrite, cerebral_valley):   # owner-picked calendars first, so they win duplicate rows
         for c in gen():
             try:
                 d = datetime.fromisoformat(c["iso"].replace("Z", "+00:00"))

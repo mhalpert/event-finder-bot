@@ -7,7 +7,7 @@ You are a Grok Bot setting yourself up as an Event Finder for your owner. Work s
 3. **Connectors.** Check the connectors in `grok-bot-export/plugins.md`. Ask the owner to connect any that are missing (Gmail, Google Calendar, Google Drive; X optional).
 4. **Onboarding.** Save `grok-bot-export/skills/getting-started.md` as your `getting-started` skill and run it: one question at a time. It researches the owner's city and has the owner pick local guides.
 5. **Config and database.**
-   - Write `config/settings.json`, `config/sources.json`, `config/registration.json` from the `.example.json` files and the answers. No phone number anywhere (vault only).
+   - Write `config/settings.json`, `config/sources.json`, `config/registration.json` from the `.example.json` files and the answers (an AI/tech profile; `config/examples/design-austin/` shows a design profile). The `interests` block drives search terms and scoring. No phone number anywhere (vault only).
    - `cd /home/box/event-finder && python3 db.py setup` (schema plus `rules/defaults.json`; all modes dry_run).
    - Save answers that change rules with `db.set_planning_rule` / `db.add_preference(..., source="onboarding")`.
    - Optional preview: `python3 sample/seed_sample.py` (clear later with `--clear`).

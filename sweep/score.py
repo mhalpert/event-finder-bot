@@ -26,9 +26,13 @@ BASE_FIT = {"high": 4, "medium": 2, "low": 0, "reject": -2}
 BASE_DECISION = {"recommend": 4, "request": 4, "candidate": 2, "ask_owner": 2, "pass": 0, "reject": -2}
 
 # name, regex, points, cap (max decision), explanation
-_SIG = db.bot_rule("score.signals", [])
-SIGNALS = [(x["name"], x["regex"], int(x["points"]), x.get("cap"), x["why"]) for x in _SIG]
-exc = {x["name"]: x.get("unless") for x in _SIG if x.get("unless")}
+# A regex may be "@interests.<key>": it is filled from config/settings.json interests (see settings.resolve_rx); empty -> signal skipped.
+# settings interests.extra_signals (same shape) are appended, so an interest profile can carry its own signals.
+import settings as CFG  # noqa: E402
+_SIG = db.bot_rule("score.signals", []) + list(CFG.EXTRA_SIGNALS)
+SIGNALS = [(x["name"], CFG.resolve_rx(x["regex"]), int(x["points"]), x.get("cap"), x["why"]) for x in _SIG if CFG.resolve_rx(x["regex"])]
+FIELDS = {x["name"]: tuple(x["fields"]) for x in _SIG if x.get("fields")}   # optional: match only these event fields (e.g. title, organizer)
+exc = {x["name"]: CFG.resolve_rx(x.get("unless")) for x in _SIG if CFG.resolve_rx(x.get("unless"))}
 if not SIGNALS:
     print("score.py: WARNING no score.signals in bot_rules; scoring uses base fit only", file=sys.stderr)
 STATED_POSITIVE = set(db.bot_rule("score.stated_positive", []))
@@ -55,7 +59,7 @@ def score_event(ev: dict) -> dict:
     reasons = [f"base {pts} from curated fit '{base_fit or 'none'}' / decision '{base_dec or 'none'}'"]
     hits, cap = [], None
     for name, rx, p, c, why in SIGNALS:
-        if re.search(rx, text):
+        if re.search(rx, " | ".join(str(ev.get(k) or "") for k in FIELDS[name]).lower() if name in FIELDS else text):
             if exc.get(name) and re.search(exc[name], text):   # optional "unless" regex on a signal
                 continue
             pts += p

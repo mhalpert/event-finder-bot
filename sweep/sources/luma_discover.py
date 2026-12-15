@@ -2,7 +2,8 @@
 """Luma public discover feed (unofficial, no auth): events near the home city (config/settings.json geo) in the interest categories, exclusions applied.
 
 Endpoint: GET https://api.lu.ma/discover/get-paginated-events
-  discover_category_api_id=cat-ai | cat-tech | cat-crypto ...   (category filter)
+  discover_category_api_id=<id>   (category filter; full list: https://api.lu.ma/discover/category/list-categories, e.g. cat-ai, cat-tech,
+  Arts & Culture = cat-AzVAf6VmE9JEre4, cat-climate, cat-books, cat-fooddrink ... There is no design category: use arts + tech with topic keywords)
   latitude=<lat>&longitude=<lon>                                (geo from settings; WITHOUT these Luma geolocates by caller IP)
   pagination_limit=50&pagination_cursor=<next_cursor>           (cursor paging, has_more flag)
 NOTE: discover_place_api_id=<place> overrides the category filter (returns the ~48 'popular in city' list) - don't combine.
@@ -69,7 +70,7 @@ def main():
         if r["start_utc"][:10] > cutoff: continue
         local = r["city"] in CFG.CITY_NAMES or CFG.city_match(r["address"] or r["city"] or "")
         if not (local or (r["online"] and CFG.INCLUDE_REMOTE)): continue  # keep the home city (+ online if include_remote)
-        blob = " ".join([r["title"] or "", r["calendar"] or "", " ".join(r["hosts"])])
+        blob = " ".join([r["title"] or "", r["calendar"] or "", " ".join(h for h in r["hosts"] if h)])
         if not a.keep_excluded and (("cat-crypto" in r["categories"] and "cat-crypto" not in cats_wanted) or CFG.excluded(blob)):
             dropped.append(r); continue
         rows.append(r)

@@ -1,5 +1,5 @@
 {
-  "_comment": "Which sources the sweep checks. Universal sources work in every city. local_guides are researched and picked at onboarding (never a maintained list). config/sources.json is git-ignored.",
+  "_comment": "Which sources the sweep checks. Universal sources work in every city. local_guides are researched and picked at onboarding (never a maintained list). config/sources.json is git-ignored. cerebral_valley is an AI/tech-only feed: turn it off for other interests. luma_calendars entries: \"slug\", {\"slug\": ..., \"local\": true} or {\"id\": \"cal-...\", \"name\": ...}.",
   "universal": {
     "luma_discover": true,
     "luma_calendars": true,

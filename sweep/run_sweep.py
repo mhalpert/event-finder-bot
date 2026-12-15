@@ -45,7 +45,9 @@ def is_gg_cand(c):
     return AGG.is_aggregator(c.get('url'))
 def ism(c): return bool(re.search(r'\$\d',c.get('cost','') or ''))
 DBTITLE_PREFIX=True
-for c in M.cand:
+from delta import pool_dedupe   # same event from several feeds in this sweep -> one candidate (owner-picked calendars win)
+POOL, _feed_dups = pool_dedupe(M.cand)
+for c in POOL:
     r=M.find(c)
     stats['seen']+=1
     if r:

@@ -1,5 +1,5 @@
 {
- "_comment": "Seeds bot_rules, planning_rules, preferences and bot_mode. Human-readable version: rules/bot_rules.md. Placeholders in {BRACES} are filled from config/settings.json by `python3 db.py seed`. Seeding never overwrites a rule that already exists unless you pass --force.",
+ "_comment": "Seeds bot_rules, planning_rules, preferences and bot_mode. Human-readable version: rules/bot_rules.md. Placeholders in {BRACES} are filled from config/settings.json by `python3 db.py seed`. Seeding never overwrites a rule that already exists unless you pass --force. Interest-specific taste (topic keywords, wanted formats, avoids, extra signals) is NOT here: it comes from config/settings.json interests, written at onboarding; rules that say \"@interests.<key>\" read it at run time.",
  "bot_mode": {
   "overall": [
    "dry_run",
@@ -65,27 +65,6 @@
    "small rooms where you can actually talk to people come first"
   ],
   [
-   "want",
-   "format",
-   "demo",
-   3,
-   null
-  ],
-  [
-   "want",
-   "format",
-   "hackathon",
-   2,
-   null
-  ],
-  [
-   "want",
-   "format",
-   "workshop",
-   3,
-   "hands-on workshops"
-  ],
-  [
    "neutral",
    "format",
    "panel",
@@ -112,13 +91,6 @@
    "large rooms",
    1,
    "down-rank unless there is a clear reason"
-  ],
-  [
-   "avoid",
-   "topic",
-   "beginner / introductory",
-   1,
-   null
   ],
   [
    "avoid",
@@ -386,6 +358,10 @@
      "github"
     ],
     [
+     "portfolio|personal (web)?site|behance|dribbble",
+     "portfolio"
+    ],
+    [
      "^(what('s| is) your )?(work |personal )?e-?mail( address)?\\??$",
      "email"
     ],
@@ -398,7 +374,7 @@
      "company"
     ],
     [
-     "coding agent|claude code|cursor|ai coding|which (ai )?tools?",
+     "coding agent|claude code|cursor|ai coding|which (ai |design )?tools?|tools (do )?you use|software (do )?you use",
      "tools"
     ],
     [
@@ -432,11 +408,29 @@
    "scoring",
    [
     {
-     "name": "hands_on_builder",
-     "regex": "hands[- ]on|learn by doing|workshop|bring your laptop|hack night|build night",
+     "name": "topic_match",
+     "regex": "@interests.topic_keywords",
+     "points": 1,
+     "cap": null,
+     "why": "matches your interests (settings interests.topic_keywords)"
+    },
+    {
+     "name": "topic_in_title",
+     "regex": "@interests.topic_keywords",
+     "fields": [
+      "title",
+      "organizer"
+     ],
+     "points": 1,
+     "cap": null,
+     "why": "your interest is in the title or organizer, not just the description"
+    },
+    {
+     "name": "hands_on",
+     "regex": "hands[- ]on|learn by doing|workshop|bring your laptop|hack night|build night|critique|portfolio review|office hours",
      "points": 2,
      "cap": null,
-     "why": "hands-on for builders"
+     "why": "hands-on session"
     },
     {
      "name": "small_room",
@@ -453,11 +447,29 @@
      "why": "pitch / accelerator demo days are a maybe, not a top pick"
     },
     {
-     "name": "infra_technical",
-     "regex": "kubernetes|devops|\\bsre\\b|platform engineering",
+     "name": "generic_mixer",
+     "regex": "happy hour|mixer|soiree|gala|party",
+     "points": -2,
+     "cap": null,
+     "unless": "@interests.topic_keywords",
+     "why": "networking-only format with no interest keyword; needs evidence of who attends"
+    },
+    {
+     "name": "avoid_match",
+     "regex": "@interests.avoid_keywords",
+     "points": -3,
+     "cap": "pass",
+     "why": "matches something you avoid (settings interests.avoid_keywords)"
+    },
+    {
+     "name": "online_only",
+     "regex": "remote",
+     "fields": [
+      "is_remote"
+     ],
      "points": -1,
      "cap": null,
-     "why": "infrastructure-heavy (edit if you like these)"
+     "why": "online only; in-person events in your city come first (edit if you prefer online)"
     }
    ]
   ],
@@ -465,7 +477,7 @@
    "score.stated_positive",
    "scoring",
    [
-    "hands_on_builder"
+    "hands_on"
    ]
   ],
   [
@@ -475,10 +487,6 @@
     [
      "run club|walk$",
      "Run/walk club; not an event room."
-    ],
-    [
-     "happy hour|mixer|soiree|gala|party",
-     "Networking mixer with no evidence of a curated room (reject generic networking)."
     ],
     [
      "\\bgtm\\b|sales prospect",
@@ -492,10 +500,12 @@
    {
     "sources": [
      "eventbrite",
-     "meetup"
+     "meetup",
+     "luma_discover",
+     "cerebral_valley"
     ],
-    "regex": "\\b(ai|artificial intelligence|llms?|gpt\\w*|agents?|agentic|machine learning|ml|data|software|developers?|engineer\\w*|coding|code|startups?|founders?|builders?|product|saas|tech\\w*|hackathons?|demo|automation|cloud|robot\\w*|api|open source)\\b",
-    "why": "Off-topic: no interest keyword in the title or listing (Eventbrite and Meetup are noisy). Edit to match your interests."
+    "regex": "@interests.topic_keywords",
+    "why": "Off-topic: none of your interest keywords (settings interests.topic_keywords) in the title, listing or organizer; search feeds are noisy."
    }
   ],
   [
@@ -522,6 +532,26 @@
    "rec.post_event",
    "records",
    "After an event, ask the owner how it went (next-day debrief), record_feedback, and flag sources that stop producing reliable results."
+  ],
+  [
+   "score.source_filters",
+   "scoring",
+   [
+    [
+     "eventbrite",
+     "\\b(youth|kids|teens?|webinar)\\b",
+     "Eventbrite youth/webinar listing (edit score.source_filters to change)."
+    ]
+   ]
+  ],
+  [
+   "score.picked_feeds",
+   "scoring",
+   [
+    "luma_calendar",
+    "ics",
+    "local_guide"
+   ]
   ]
  ]
 }

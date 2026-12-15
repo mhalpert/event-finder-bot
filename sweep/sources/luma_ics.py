@@ -5,7 +5,7 @@ Feed URL pattern:  https://api.lu.ma/ics/get?entity=calendar&id=<cal-api-id>
 Slug -> id:        https://api.lu.ma/url?url=<slug>   (JSON; kind=="calendar" -> data.calendar.api_id)
 Same data as JSON: https://api.lu.ma/calendar/get-items?calendar_api_id=<id>&period=future&pagination_limit=50 (richer: hosts, guest_count, ticket_info)
 Feeds list only PUBLIC events and refresh every ~12h. Location is free text -> filtered by settings city_match.
-Calendars come from config/sources.json luma_calendars: ["slug", ...] or [{"slug": "...", "local": true}] (local = every event counts as local, e.g. a venue's own calendar).
+Calendars come from config/sources.json luma_calendars: ["slug", ...] or [{"slug": "...", "local": true}] or [{"id": "cal-...", "name": "..."}] (calendars with no vanity slug) (local = every event counts as local, e.g. a venue's own calendar).
 Usage: python3 luma_ics.py [--days 42] [--out luma_ics.json] [slug ...]
 """
 import argparse, json, re, time, urllib.request, datetime as dt
@@ -46,9 +46,9 @@ def main():
     cut = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=a.days)).strftime("%Y%m%dT%H%M%SZ")
     res, summary = [], {}
     for spec in ([{"slug": s} for s in a.slugs] or DEFAULT_SLUGS):
-        s = spec["slug"]
+        s = spec.get("slug") or spec.get("id")
         try:
-            cid, name = slug_to_id(s)
+            cid, name = (spec["id"], spec.get("name") or spec["id"]) if spec.get("id") else slug_to_id(s)
             if not cid: summary[s] = "not a calendar"; continue
             evs = [e for e in parse_ics(fetch("https://api.lu.ma/ics/get?entity=calendar&id=" + cid)) if e["start"] and now <= e["start"] <= cut]
             local = [e for e in evs if spec.get("local") or CFG.city_match(e["location"] or "") or (e["location"] or "").startswith("https://luma.com/event")]

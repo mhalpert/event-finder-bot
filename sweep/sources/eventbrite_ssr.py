@@ -4,7 +4,7 @@
 There is NO public search API: GET /v3/events/search was removed (2019-20); /v3/* needs an OAuth token and only returns your own org's events.
 This reads the same JSON the website renders, so it is scraping-adjacent: check Eventbrite ToS, stay at a few requests per sweep.
 URL:  https://www.eventbrite.com/d/<place>/<slug>/?page=N&start_date=YYYY-MM-DD&end_date=YYYY-MM-DD   (page_size 20, page_count in pagination)
-Slugs: ai | science-and-tech--events | ai--classes | startup--events | hackathon ...   (any keyword works: /d/<place>/<keyword>/)
+Slugs come from settings interests.eventbrite_slugs. Category slugs (science-and-tech--events, arts--events, business--events ...) or any keyword (/d/<place>/<keyword>/, e.g. ai, ux-design, figma).
 Per result: name, start_date/time, url, tags (EventbriteCategory/102 = Science & Tech, EventbriteFormat/9 = Class/Workshop, etc.),
             primary_venue_id/primary_organizer_id (names are in 'primary_venue' / 'primary_organizer' when present), is_online_event.
 Usage: python3 eventbrite_ssr.py [--slugs ai science-and-tech--events] [--pages 4] [--days 42] [--out eventbrite.json]
@@ -18,7 +18,7 @@ import settings as CFG  # noqa: E402  (config/settings.json, config/sources.json
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
 # tag prefixes worth keeping: EventbriteCategory/102 Science & Tech, /101 Business & Professional (only with tech tags)
 KEEP_CAT = {"EventbriteCategory/102"}
-DROP_RE = re.compile(r"\b(psychic|tarot|yoga|bootcamp|webinar|certification|earn \$|passive income|speed dating|singles)\b", re.I)
+DROP_RE = CFG.JUNK_RE   # settings interests.junk_regex (listing spam to drop at the source)
 
 
 def fetch(url):

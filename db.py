@@ -526,6 +526,15 @@ def seed_defaults(force: bool = False) -> dict:
             cur = con.execute("INSERT OR IGNORE INTO preferences (kind, dimension, value, weight, source, note) VALUES (?,?,?,?,?,?)",
                               (kind, dim, value, weight, "default", note))
             counts["preferences"] += cur.rowcount
+        # Interest taste from config/settings.json interests (onboarding): wanted / avoided formats and avoided topics.
+        I = settings.INTERESTS
+        interest_prefs = ([("want", "format", f, 3, "from your interests (settings interests.formats_want)") for f in I.get("formats_want") or []]
+                          + [("avoid", "format", f, 2, "from your interests (settings interests.formats_avoid)") for f in I.get("formats_avoid") or []]
+                          + [("avoid", "topic", k, 2, "from your interests (settings interests.avoid_keywords)") for k in I.get("avoid_keywords") or []])
+        for kind, dim, value, weight, note in interest_prefs:
+            cur = con.execute("INSERT OR IGNORE INTO preferences (kind, dimension, value, weight, source, note) VALUES (?,?,?,?,?,?)",
+                              (kind, dim, value, weight, "onboarding", note))
+            counts["preferences"] += cur.rowcount
         for cap, (mode, note) in d["bot_mode"].items():
             cur = con.execute("INSERT OR IGNORE INTO bot_mode (capability, mode, note) VALUES (?,?,?)", (cap, "dry_run", note))
             counts["bot_mode"] += cur.rowcount

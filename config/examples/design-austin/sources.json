@@ -1,0 +1,102 @@
+{
+  "universal": {
+    "luma_discover": true,
+    "luma_calendars": true,
+    "meetup": true,
+    "eventbrite": true,
+    "cerebral_valley": false,
+    "partiful": true,
+    "gmail_newsletters": true,
+    "x_feed": false
+  },
+  "luma_calendars": [
+    {
+      "slug": "design-systems-community-austin",
+      "local": true
+    },
+    {
+      "slug": "DesignSoloistsATX",
+      "local": true
+    },
+    {
+      "id": "cal-GwtQMtMaQLW3QTr",
+      "name": "Austin UX",
+      "local": true
+    },
+    {
+      "slug": "uxpa-austin",
+      "local": true
+    }
+  ],
+  "ics_feeds": [],
+  "local_guides": [
+    {
+      "name": "AIGA Austin",
+      "url": "https://austin.aiga.org/upcoming-events/",
+      "kind": "organizer",
+      "how": "model",
+      "note": "Creative Mass monthly + talks; also on Eventbrite (organizer 10639268177)"
+    },
+    {
+      "name": "Friends of Figma Austin",
+      "url": "https://friends.figma.com/austin/",
+      "kind": "organizer",
+      "how": "model"
+    },
+    {
+      "name": "CreativeMornings/Austin",
+      "url": "https://creativemornings.com/cities/atx",
+      "kind": "organizer",
+      "how": "model",
+      "note": "monthly Friday breakfast talk"
+    },
+    {
+      "name": "UXPA Austin",
+      "url": "https://www.austinuxpa.org/events",
+      "kind": "organizer",
+      "how": "model",
+      "note": "events also on meetup.com/austin-user-experience-professionals-association"
+    },
+    {
+      "name": "UX in ATX",
+      "url": "https://uxinatx.com/events/",
+      "kind": "organizer",
+      "how": "model",
+      "note": "monthly Unpolished: UX Office Hours"
+    },
+    {
+      "name": "Austin UX (Meetup)",
+      "url": "https://www.meetup.com/austin-ux/events/",
+      "kind": "organizer",
+      "how": "model"
+    },
+    {
+      "name": "ATX Product Designers (Meetup)",
+      "url": "https://www.meetup.com/atx-product-designers/events/",
+      "kind": "organizer",
+      "how": "model"
+    },
+    {
+      "name": "World IA Day Austin",
+      "url": "https://austin.worldiaday.org/events/2027",
+      "kind": "organizer",
+      "how": "model",
+      "note": "annual, Feb/Mar"
+    },
+    {
+      "name": "Austin Accessibility and Inclusive Design (Meetup)",
+      "url": "https://www.meetup.com/a11yatx/events/",
+      "kind": "organizer",
+      "how": "model",
+      "note": "often online"
+    }
+  ],
+  "aggregator_hosts": [],
+  "insecure_redirect_hosts": [],
+  "newsletter_senders": [],
+  "x": {
+    "lists": [],
+    "accounts": []
+  },
+  "_comment": "EXAMPLE design sources for Austin, TX, found by onboarding research and verified Dec 2026. Every city gets its own list at onboarding."
+}

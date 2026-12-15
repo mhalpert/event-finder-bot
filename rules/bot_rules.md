@@ -36,14 +36,10 @@ Weight 1 is mild, 3 is strong. The owner's feedback is added over time and beats
 | Kind | Dimension | Value | Weight |
 |---|---|---|---|
 | want | size | small rooms | 3 |
-| want | format | demo | 3 |
-| want | format | hackathon | 2 |
-| want | format | workshop | 3 |
 | neutral | format | panel | 1 |
 | neutral | format | mixer | 1 |
 | neutral | format | social | 1 |
 | avoid | size | large rooms | 1 |
-| avoid | topic | beginner / introductory | 1 |
 | avoid | other | sales prospecting dinners | 3 |
 | avoid | other | generic networking | 2 |
 
@@ -107,17 +103,19 @@ Weight 1 is mild, 3 is strong. The owner's feedback is added over time and beats
 - **reg.flow**: Register only through the organizer's own flow (on Luma, the owner's signed-in session). Use truthful, grounded answers; leave optional unknowns blank; leave marketing boxes unchecked. Stop for a required unknown, money or possible fees, waiver or unusual terms, required marketing/sponsor contact, ID requirements, a password, captcha or an unauthorized speaking commitment.
 - **reg.preflight**: Before opening a browser run python3 sweep/preflight_luma.py <luma url>. It lists the form questions and flags any required one with no stored answer in reg.standard_answers (label patterns: reg.answer_patterns). Ask the owner for those; STOP lines (paid, terms/waiver/marketing, wallet) follow reg.flow.
 - **reg.standard_answers**: {REGISTRATION_ANSWERS}
-- **reg.answer_patterns**: `[["stage|team|funding|raise|company size|revenue|employees|names and emails|involved|hear about|verticals|help (with|others)|are you a\\b|bring to", ""], ["linkedin", "linkedin"], ["github", "github"], ["^(what('s| is) your )?(work |personal )?e-?mail( address)?\\??$", "email"], ["job title|your title|your role|^position", "job_title"], ["company or where do you work|what company|company name|^(what('s| is) )?your company\\??$|organization|employer|where do you work", "company"], ["coding agent|claude code|cursor|ai coding|which (ai )?tools?", "tools"], ["productize|turn into a product|would y`
+- **reg.answer_patterns**: `[["stage|team|funding|raise|company size|revenue|employees|names and emails|involved|hear about|verticals|help (with|others)|are you a\\b|bring to", ""], ["linkedin", "linkedin"], ["github", "github"], ["portfolio|personal (web)?site|behance|dribbble", "portfolio"], ["^(what('s| is) your )?(work |personal )?e-?mail( address)?\\??$", "email"], ["job title|your title|your role|^position", "job_title"], ["company or where do you work|what company|company name|^(what('s| is) )?your company\\??$|organization|employer|where do you work", "company"], ["coding agent|claude code|cursor|ai coding|which `
 
 ## Scoring knobs
 
 - **score.thresholds**: `{"recommend_at": 4, "candidate_at": 1}`
-- **score.signals**: `[{"name": "hands_on_builder", "regex": "hands[- ]on|learn by doing|workshop|bring your laptop|hack night|build night", "points": 2, "cap": null, "why": "hands-on for builders"}, {"name": "small_room", "regex": "small[- ]room|small [a-z ]{0,20}room|intimate|limited to \\d{1,2}\\b", "points": 1, "cap": null, "why": "small rooms first"}, {"name": "pitch_demo_day", "regex": "demo day|pitches", "points": -1, "cap": "candidate", "why": "pitch / accelerator demo days are a maybe, not a top pick"}, {"name": "infra_technical", "regex": "kubernetes|devops|\\bsre\\b|platform engineering", "points": -1, "`
-- **score.stated_positive**: `["hands_on_builder"]`
-- **score.reject_patterns**: `[["run club|walk$", "Run/walk club; not an event room."], ["happy hour|mixer|soiree|gala|party", "Networking mixer with no evidence of a curated room (reject generic networking)."], ["\\bgtm\\b|sales prospect", "Sales-oriented audience (reject)."]]`
-- **score.topic_gate**: `{"sources": ["eventbrite", "meetup"], "regex": "\\b(ai|artificial intelligence|llms?|gpt\\w*|agents?|agentic|machine learning|ml|data|software|developers?|engineer\\w*|coding|code|startups?|founders?|builders?|product|saas|tech\\w*|hackathons?|demo|automation|cloud|robot\\w*|api|open source)\\b", "why": "Off-topic: no interest keyword in the title or listing (Eventbrite and Meetup are noisy). Edit to match your interests."}`
+- **score.signals**: `[{"name": "topic_match", "regex": "@interests.topic_keywords", "points": 1, "cap": null, "why": "matches your interests (settings interests.topic_keywords)"}, {"name": "topic_in_title", "regex": "@interests.topic_keywords", "fields": ["title", "organizer"], "points": 1, "cap": null, "why": "your interest is in the title or organizer, not just the description"}, {"name": "hands_on", "regex": "hands[- ]on|learn by doing|workshop|bring your laptop|hack night|build night|critique|portfolio review|office hours", "points": 2, "cap": null, "why": "hands-on session"}, {"name": "small_room", "regex": "`
+- **score.stated_positive**: `["hands_on"]`
+- **score.reject_patterns**: `[["run club|walk$", "Run/walk club; not an event room."], ["\\bgtm\\b|sales prospect", "Sales-oriented audience (reject)."]]`
+- **score.topic_gate**: `{"sources": ["eventbrite", "meetup", "luma_discover", "cerebral_valley"], "regex": "@interests.topic_keywords", "why": "Off-topic: none of your interest keywords (settings interests.topic_keywords) in the title, listing or organizer; search feeds are noisy."}`
 - **score.match_false_positives**: `[]`
 - **score.attendance_evidence**: Look for evidence of who is in the room before recommending a big commitment; a host logo or RSVP count is not attendance evidence.
+- **score.source_filters**: `[["eventbrite", "\\b(youth|kids|teens?|webinar)\\b", "Eventbrite youth/webinar listing (edit score.source_filters to change)."]]`
+- **score.picked_feeds**: `["luma_calendar", "ics", "local_guide"]`
 
 ## Records
 
