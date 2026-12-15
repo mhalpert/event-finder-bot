@@ -2,7 +2,7 @@
 
 An event-finding Grok Bot for any city. It finds events worth your time (AI, tech and builder events by default, or whatever you choose), plans them into a sane week, registers you only when you say so, tracks every request to a final outcome, and logs all of it in one SQLite database you can read.
 
-Template link: coming soon
+Template link: [Event-Finder on Grok Bot](https://x.ai/bot/z2rW5mYBZpWFrq-4cFBjk)
 
 It started as one person's working bot and was generalized: no personal data, no hard-coded city, no hidden playbook. Every rule, parameter and routine is a file in this repo or a Page the bot shows you.
 
