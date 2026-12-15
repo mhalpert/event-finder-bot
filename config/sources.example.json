@@ -1,0 +1,33 @@
+{
+  "_comment": "Which sources the sweep checks. Universal sources work in every city. local_guides are researched and picked at onboarding (never a maintained list). config/sources.json is git-ignored.",
+  "universal": {
+    "luma_discover": true,
+    "luma_calendars": true,
+    "meetup": true,
+    "eventbrite": true,
+    "cerebral_valley": true,
+    "partiful": true,
+    "gmail_newsletters": true,
+    "x_feed": false
+  },
+  "luma_calendars": [],
+  "ics_feeds": [],
+  "local_guides": [
+    {
+      "name": "Example City Tech Calendar",
+      "url": "https://example.com/events",
+      "kind": "aggregator",
+      "how": "model",
+      "note": "EXAMPLE. Onboarding replaces this with guides the owner picked."
+    }
+  ],
+  "aggregator_hosts": [
+    "example.com"
+  ],
+  "insecure_redirect_hosts": [],
+  "newsletter_senders": [],
+  "x": {
+    "lists": [],
+    "accounts": []
+  }
+}

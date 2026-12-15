@@ -1,0 +1,42 @@
+// PUSH THE PAGES: one TS cell. Refreshes busy blocks from Google Calendar (read-only), builds the Pages (data inlined),
+// publishes only the pages whose data changed with one WriteCanvas each. Copy this cell as is; it reads everything from config/.
+// The connector module names below are the usual ones; if your Google Calendar connector has another name, change the import.
+import { shell, read, writeFile } from "bot/box";
+import { listEvents, checkAvailability } from "connectors/user-google-calendar";
+import { writeCanvas } from "bot/pages";
+
+const BOX = "/home/box/event-finder";   // where the repo lives on the bot's box
+const S = JSON.parse((await shell({ command: "cd " + BOX + " && python3 -c \"import settings,json;print(json.dumps({'tz':settings.TZ_NAME,'cal':settings.CALENDARS}))\"" })).stdout);
+const TZ: string = S.tz;
+const busyCals: string[] = S.cal.busy || ["primary"];
+const freebusy: string[] = S.cal.freebusy || [];
+const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+const startTime = addDays(today, -1) + "T00:00:00Z", endTime = addDays(today, 44) + "T00:00:00Z";
+const calendars: { id: string; events: unknown[] }[] = [];
+for (const id of busyCals) {          // read-only: listEvents never edits anything. Off-limits calendars are never in this list.
+  const events: unknown[] = []; let tok: string | undefined;
+  do {
+    const r = await listEvents({ calendarId: id, startTime, endTime, maxResults: 250, timeZone: TZ, pageToken: tok, orderBy: "startTime" });
+    for (const e of r.events) events.push({ summary: e.summary, status: e.status, transparency: e.transparency, start: e.start, end: e.end, rs: e.attendees?.find((a) => a.self)?.responseStatus });
+    tok = r.nextPageToken;
+  } while (tok);
+  calendars.push({ id, events });
+}
+const fbOut: Record<string, unknown[]> = {};
+if (freebusy.length) {
+  const fb = await checkAvailability({ emails: freebusy, startTime, endTime, timeZone: TZ });
+  for (const [k, v] of Object.entries(fb.calendars || {})) fbOut[k] = v.busy || [];
+}
+await writeFile({ path: BOX + "/sweep/data/cal_raw.json", contents: JSON.stringify({ fetched_at: new Date().toISOString(), calendars, freebusy: fbOut }) });
+
+console.log((await shell({ command: "cd " + BOX + " && python3 pages/push_data.py" })).stdout);
+const man = JSON.parse((await read({ path: BOX + "/sweep/data/push/manifest.json" })).content);
+let pushed = 0;
+for (const m of man.pages.filter((p: { changed: boolean; canvas_id: string }) => p.changed && p.canvas_id)) {
+  const src = (await read({ path: m.file, limit: 100000 })).content;
+  await writeCanvas({ canvas_id: m.canvas_id, contents: src });   // throws on a type error; then do NOT confirm
+  pushed++;
+}
+console.log("published", pushed, "pages");
+console.log((await shell({ command: "cd " + BOX + " && python3 pages/push_data.py --confirm" })).stdout);

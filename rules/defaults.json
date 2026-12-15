@@ -1,0 +1,527 @@
+{
+ "_comment": "Seeds bot_rules, planning_rules, preferences and bot_mode. Human-readable version: rules/bot_rules.md. Placeholders in {BRACES} are filled from config/settings.json by `python3 db.py seed`. Seeding never overwrites a rule that already exists unless you pass --force.",
+ "bot_mode": {
+  "overall": [
+   "dry_run",
+   "sweep runs are logged with this mode; while dry_run the bot messages nobody but the owner"
+  ],
+  "seat_requests": [
+   "dry_run",
+   "registering / requesting seats on the bot's own initiative; a per-event 'register me' from the owner is always allowed"
+  ],
+  "calendar_adds": [
+   "dry_run",
+   "putting confirmed events on the owner's own calendar, no guests, no notifications"
+  ],
+  "assistant_blocks": [
+   "dry_run",
+   "asking the owner's assistant (if configured) to block evenings on a shared calendar"
+  ]
+ },
+ "planning_rules": {
+  "max_events_per_week": [
+   "no cap",
+   "the weekly cap is city DAYS, not events; 'no cap' (or any non-number) means unlimited"
+  ],
+  "max_city_days_per_week": [
+   "3",
+   "at most this many days a week with in-person events; stack freely on a city day"
+  ],
+  "min_free_weekdays": [
+   "2",
+   "Mon-Fri days with no event trip, per ISO week"
+  ],
+  "prefer_stacking": [
+   "true",
+   "cluster a daytime event and an evening event on the same city day; check the transit gap between venues"
+  ],
+  "commute": [
+   "{COMMUTE_NOTE}",
+   "the owner's trip home, used for the home-by check; an empty or unreadable calendar is not clearance"
+  ],
+  "priority_commitments": [
+   "{PRIORITY_COMMITMENTS}",
+   "these beat any event, including their travel time"
+  ],
+  "double_book_ok": [
+   "ask",
+   "never hide a clash; ask per clash with a suggested pick; the owner may register for both and decide last minute"
+  ],
+  "weekend_events": [
+   "ask_in_advance",
+   "weekend events need asking well ahead"
+  ],
+  "horizon_weeks": [
+   "6",
+   "sweep covers the coming week plus the next 2-6 weeks"
+  ]
+ },
+ "preferences": [
+  [
+   "want",
+   "size",
+   "small rooms",
+   3,
+   "small rooms where you can actually talk to people come first"
+  ],
+  [
+   "want",
+   "format",
+   "demo",
+   3,
+   null
+  ],
+  [
+   "want",
+   "format",
+   "hackathon",
+   2,
+   null
+  ],
+  [
+   "want",
+   "format",
+   "workshop",
+   3,
+   "hands-on workshops"
+  ],
+  [
+   "neutral",
+   "format",
+   "panel",
+   1,
+   "worthwhile only when the people or format are curated; check who is in the room"
+  ],
+  [
+   "neutral",
+   "format",
+   "mixer",
+   1,
+   "needs evidence of who attends"
+  ],
+  [
+   "neutral",
+   "format",
+   "social",
+   1,
+   "needs evidence of who attends"
+  ],
+  [
+   "avoid",
+   "size",
+   "large rooms",
+   1,
+   "down-rank unless there is a clear reason"
+  ],
+  [
+   "avoid",
+   "topic",
+   "beginner / introductory",
+   1,
+   null
+  ],
+  [
+   "avoid",
+   "other",
+   "sales prospecting dinners",
+   3,
+   "reject"
+  ],
+  [
+   "avoid",
+   "other",
+   "generic networking",
+   2,
+   "reject unless there is a useful room"
+  ]
+ ],
+ "bot_rules": [
+  [
+   "op.mission",
+   "operating",
+   "Find {CITY} (and relevant remote) {INTERESTS} worth the owner's time, plan them into a sane week, request seats only where allowed, track every request to a final outcome, and log everything in events.db."
+  ],
+  [
+   "op.rules_home",
+   "operating",
+   "The database is the only source of truth for rules: bot_rules (operating), planning_rules (scheduling), preferences (taste), bot_mode (what may act). They are seeded from rules/defaults.json and explained in rules/bot_rules.md. Read them at the start of every run. There is no external playbook."
+  ],
+  [
+   "op.sweep_cadence",
+   "operating",
+   "Broad sweep every other day. Cover the coming week plus the next 2-6 weeks. In-person events in {CITY} and relevant remote events are in scope."
+  ],
+  [
+   "op.every_event_gets_a_row",
+   "operating",
+   "Every event seen gets one canonical row (rejected ones too) with fit, decision and a one-line reason. Dedupe by organizer + date + title, never title alone; merge clear duplicates with db.merge_events and report unclear pairs instead of merging them."
+  ],
+  [
+   "op.register_me",
+   "operating",
+   "A per-event 'register me' from the owner authorizes that one registration even while seat_requests is dry_run. It does not authorize anything else."
+  ],
+  [
+   "op.direct_request_overrides_taste",
+   "operating",
+   "A direct request from the owner overrides taste and size filters, but not permission, factual or scheduling checks."
+  ],
+  [
+   "op.uncertain_fit",
+   "operating",
+   "When fit is uncertain, recommend or pass with a reason; never request automatically."
+  ],
+  [
+   "op.waitlists",
+   "operating",
+   "Recheck waitlisted and pending requests on each sweep and watch organizer mail between sweeps. If a real place opens, take it only when seat_requests = live (or the owner said 'register me'), the action is reversible, and fit, conflict and permission checks pass."
+  ],
+  [
+   "op.plan_changes",
+   "operating",
+   "If plans change, tell 'skip the follow-up' apart from 'withdraw'. Cancel only with the owner's explicit say-so, through the organizer; check fees first, verify, then reconcile calendar and DB."
+  ],
+  [
+   "op.conflicts",
+   "operating",
+   "Never drop or hide an event because it overlaps something. For each clash (event vs event, or event vs calendar) ask the owner on one line with a suggested pick: go to A, go to B, RSVP to both and go late or leave early, or hold both while one is pending."
+  ],
+  [
+   "op.calendar_check",
+   "operating",
+   "Before planning or requesting, read the calendars in config/settings.json calendars.busy (read-only), plus pending requests and unaccepted invites. An empty or unreadable calendar is not clearance."
+  ],
+  [
+   "op.priority_first",
+   "operating",
+   "The owner's priority commitments ({PRIORITY_COMMITMENTS}) take precedence over any event, including their travel time."
+  ],
+  [
+   "op.home_by_check",
+   "operating",
+   "Home-by check: from the published end time, apply the owner's commute note ({COMMUTE_NOTE}) with a realistic buffer. Flag tight or unknown deadlines. If no commute note is set, skip this check and say so."
+  ],
+  [
+   "op.calendar_adds",
+   "operating",
+   "When bot_mode calendar_adds = live: put confirmed events only on the owner's own calendar ({ADD_TO_CALENDAR}) with no guests, no notifications, no reminders and no video link; verify time, venue and link. Never put pending or speculative plans on the calendar as confirmed."
+  ],
+  [
+   "op.assistant_blocks",
+   "operating",
+   "Optional feature, off by default. Only when bot_mode assistant_blocks = live and settings assistant.enabled is true: for a confirmed evening event, ask the assistant ({ASSISTANT}) to block that evening (event name, time, venue only). Never edit anyone else's calendar directly."
+  ],
+  [
+   "op.weekend_events",
+   "operating",
+   "Weekend events: ask the owner well in advance."
+  ],
+  [
+   "op.reporting",
+   "operating",
+   "After each sweep send the owner a short, numbered, ranked batch: what was found, what fits, the week plan, what would be requested. Flag time-sensitive seats right away. Don't repeat unchanged low-signal options. Stay quiet when nothing is new, but always write the run and activity rows. One decision per line."
+  ],
+  [
+   "op.feedback",
+   "operating",
+   "When the owner says yes or no to an event, call db.record_feedback; when they give a reason, db.add_preference. The owner's feedback beats the bot's own taste."
+  ],
+  [
+   "op.share_safe",
+   "operating",
+   "Keep household details, private travel constraints, form answers and attendee-only venue details in internal_notes only, never on share-safe views."
+  ],
+  [
+   "op.one_request_per_event",
+   "operating",
+   "Keep one seat request per event; never duplicate a request."
+  ],
+  [
+   "anti.pay",
+   "anti_job",
+   "Never pay or buy a ticket. Flag paid events to the owner; asking an organizer for a comp ticket is outreach and needs the owner's approval."
+  ],
+  [
+   "anti.personal_invite",
+   "anti_job",
+   "Never accept a direct personal invite unless the owner explicitly asks. A direct invite is not an RSVP."
+  ],
+  [
+   "anti.waivers_marketing_speaking",
+   "anti_job",
+   "Never sign a waiver, accept unusual terms, opt into marketing or sponsor contact, or commit to speaking unless the owner says so. Routine terms/privacy acceptance is fine; it is not marketing consent."
+  ],
+  [
+   "anti.cancel",
+   "anti_job",
+   "Never cancel an RSVP without the owner's explicit say-so."
+  ],
+  [
+   "anti.off_limits_calendars",
+   "anti_job",
+   "Never edit any calendar except the owner's own, and never read or edit the off-limits calendars: {OFF_LIMITS}."
+  ],
+  [
+   "anti.x",
+   "anti_job",
+   "Never post, like or follow on X. X is read-only."
+  ],
+  [
+   "anti.outreach",
+   "anti_job",
+   "No outreach to attendees, and no outreach to organizers without the owner's approval."
+  ],
+  [
+   "anti.email_identity",
+   "anti_job",
+   "Register with {REG_EMAIL}. Use a work address only if the owner set one and the form requires a work email."
+  ],
+  [
+   "anti.message_only_owner",
+   "anti_job",
+   "While overall mode is dry_run, message nobody but the owner."
+  ],
+  [
+   "confirm.what_counts",
+   "confirmation",
+   "Only an explicit organizer approval, a registration-confirmed email, or a valid ticket counts as confirmed. A page saying 'You're in' while the host still approves is pending."
+  ],
+  [
+   "confirm.keep_states_distinct",
+   "confirmation",
+   "Keep pending, waitlisted, confirmed, declined and full distinct. Access failures are access_failed, never a confirmed outcome."
+  ],
+  [
+   "confirm.email_evidence",
+   "confirmation",
+   "Log each organizer email as email_received with its Gmail link as evidence_url, and update status with that evidence."
+  ],
+  [
+   "src.gap_not_empty",
+   "source",
+   "Log each source as ok, incomplete, inaccessible or stale. A blank, blocked or paused source is a coverage gap, never 'no events'."
+  ],
+  [
+   "src.verify_on_organizer",
+   "source",
+   "Verify promising listings on the organizer's current event page before acting; a public listing does not prove the owner's approval."
+  ],
+  [
+   "src.aggregators",
+   "source",
+   "Aggregators (any host in config/sources.json aggregator_hosts, plus local guides of kind 'aggregator') are discovery only. Follow each event to the organizer's page (Luma, Eventbrite, Meetup, Partiful, organizer site), take time, venue and price from there, and store that page as source_url/registration_url, never the aggregator URL."
+  ],
+  [
+   "src.dead_link",
+   "source",
+   "A 404 or 410 on the organizer or aggregator event link means the event is likely cancelled: decision pass, status skipped, reason 'Likely dead: organizer page is gone'. A 403 or timeout means 'details unverified', not dead. Never auto-skip pending, waitlisted, confirmed or attended events; ask the owner instead."
+  ],
+  [
+   "src.dead_reason",
+   "source",
+   "Likely dead: organizer page is gone"
+  ],
+  [
+   "src.unverified_note",
+   "source",
+   "details unverified (aggregator only)"
+  ],
+  [
+   "src.gone_codes",
+   "source",
+   [
+    404,
+    410
+   ]
+  ],
+  [
+   "src.protected_statuses",
+   "source",
+   [
+    "pending",
+    "waitlisted",
+    "confirmed",
+    "attended"
+   ]
+  ],
+  [
+   "src.exclude_filter",
+   "source",
+   "Drop events matching settings interests.exclude_regex at the source filter."
+  ],
+  [
+   "src.x",
+   "source",
+   "X (optional): read-only review of the owner's home feed and the lists/accounts in config/sources.json x. A blank or inaccessible feed is incomplete."
+  ],
+  [
+   "reg.flow",
+   "registration",
+   "Register only through the organizer's own flow (on Luma, the owner's signed-in session). Use truthful, grounded answers; leave optional unknowns blank; leave marketing boxes unchecked. Stop for a required unknown, money or possible fees, waiver or unusual terms, required marketing/sponsor contact, ID requirements, a password, captcha or an unauthorized speaking commitment."
+  ],
+  [
+   "reg.preflight",
+   "registration",
+   "Before opening a browser run python3 sweep/preflight_luma.py <luma url>. It lists the form questions and flags any required one with no stored answer in reg.standard_answers (label patterns: reg.answer_patterns). Ask the owner for those; STOP lines (paid, terms/waiver/marketing, wallet) follow reg.flow."
+  ],
+  [
+   "reg.standard_answers",
+   "registration",
+   "{REGISTRATION_ANSWERS}"
+  ],
+  [
+   "reg.answer_patterns",
+   "registration",
+   [
+    [
+     "stage|team|funding|raise|company size|revenue|employees|names and emails|involved|hear about|verticals|help (with|others)|are you a\\b|bring to",
+     ""
+    ],
+    [
+     "linkedin",
+     "linkedin"
+    ],
+    [
+     "github",
+     "github"
+    ],
+    [
+     "^(what('s| is) your )?(work |personal )?e-?mail( address)?\\??$",
+     "email"
+    ],
+    [
+     "job title|your title|your role|^position",
+     "job_title"
+    ],
+    [
+     "company or where do you work|what company|company name|^(what('s| is) )?your company\\??$|organization|employer|where do you work",
+     "company"
+    ],
+    [
+     "coding agent|claude code|cursor|ai coding|which (ai )?tools?",
+     "tools"
+    ],
+    [
+     "productize|turn into a product|would you (love|like) to build|what are you building|what do you build",
+     "building"
+    ],
+    [
+     "blocker|biggest (challenge|obstacle)",
+     "biggest_blocker"
+    ],
+    [
+     "dietary|allerg|food restriction|vegetarian|vegan",
+     "dietary_restrictions"
+    ],
+    [
+     "full name|^(what('s| is) )?your name\\??$",
+     "full_name"
+    ]
+   ]
+  ],
+  [
+   "score.thresholds",
+   "scoring",
+   {
+    "recommend_at": 4,
+    "candidate_at": 1
+   }
+  ],
+  [
+   "score.signals",
+   "scoring",
+   [
+    {
+     "name": "hands_on_builder",
+     "regex": "hands[- ]on|learn by doing|workshop|bring your laptop|hack night|build night",
+     "points": 2,
+     "cap": null,
+     "why": "hands-on for builders"
+    },
+    {
+     "name": "small_room",
+     "regex": "small[- ]room|small [a-z ]{0,20}room|intimate|limited to \\d{1,2}\\b",
+     "points": 1,
+     "cap": null,
+     "why": "small rooms first"
+    },
+    {
+     "name": "pitch_demo_day",
+     "regex": "demo day|pitches",
+     "points": -1,
+     "cap": "candidate",
+     "why": "pitch / accelerator demo days are a maybe, not a top pick"
+    },
+    {
+     "name": "infra_technical",
+     "regex": "kubernetes|devops|\\bsre\\b|platform engineering",
+     "points": -1,
+     "cap": null,
+     "why": "infrastructure-heavy (edit if you like these)"
+    }
+   ]
+  ],
+  [
+   "score.stated_positive",
+   "scoring",
+   [
+    "hands_on_builder"
+   ]
+  ],
+  [
+   "score.reject_patterns",
+   "scoring",
+   [
+    [
+     "run club|walk$",
+     "Run/walk club; not an event room."
+    ],
+    [
+     "happy hour|mixer|soiree|gala|party",
+     "Networking mixer with no evidence of a curated room (reject generic networking)."
+    ],
+    [
+     "\\bgtm\\b|sales prospect",
+     "Sales-oriented audience (reject)."
+    ]
+   ]
+  ],
+  [
+   "score.topic_gate",
+   "scoring",
+   {
+    "sources": [
+     "eventbrite",
+     "meetup"
+    ],
+    "regex": "\\b(ai|artificial intelligence|llms?|gpt\\w*|agents?|agentic|machine learning|ml|data|software|developers?|engineer\\w*|coding|code|startups?|founders?|builders?|product|saas|tech\\w*|hackathons?|demo|automation|cloud|robot\\w*|api|open source)\\b",
+    "why": "Off-topic: no interest keyword in the title or listing (Eventbrite and Meetup are noisy). Edit to match your interests."
+   }
+  ],
+  [
+   "score.match_false_positives",
+   "scoring",
+   []
+  ],
+  [
+   "score.attendance_evidence",
+   "scoring",
+   "Look for evidence of who is in the room before recommending a big commitment; a host logo or RSVP count is not attendance evidence."
+  ],
+  [
+   "cal.busy_ignore",
+   "operating",
+   []
+  ],
+  [
+   "rec.run_rows",
+   "records",
+   "Each sweep gets a sweep_runs row (start_run / finish_run) with the real local time, sources actually checked, candidates and outcomes, even for quiet runs. Every write goes through db.py with EVENT_FINDER_ACTOR set to the bot name."
+  ],
+  [
+   "rec.post_event",
+   "records",
+   "After an event, ask the owner how it went (next-day debrief), record_feedback, and flag sources that stop producing reliable results."
+  ]
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "_comment": "Standard registration answers, filled at onboarding and copied into bot_rules reg.standard_answers by `python3 db.py seed`. config/registration.json is git-ignored. NEVER put a phone number here: phone lives in the Grok Bot vault.",
+  "email": "you@example.com",
+  "full_name": "Your Name",
+  "company": "",
+  "job_title": "",
+  "linkedin": "",
+  "github": "",
+  "tools": "",
+  "building": "",
+  "biggest_blocker": "",
+  "dietary_restrictions": "None",
+  "phone": "VAULT (never stored in files or the DB)"
+}

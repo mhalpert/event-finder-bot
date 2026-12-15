@@ -1,0 +1,93 @@
+{
+  "_comment": "EXAMPLE values (Austin, TX) so a fresh install builds and renders. Onboarding writes config/settings.json with the owner's real answers. config/settings.json is git-ignored.",
+  "bot_name": "Event Finder",
+  "home_city": "Austin, TX",
+  "timezone": "America/Chicago",
+  "tz_label": "CT",
+  "geo": {
+    "lat": 30.2672,
+    "lon": -97.7431,
+    "radius_miles": 15
+  },
+  "city_names": [
+    "Austin",
+    "Round Rock",
+    "Cedar Park",
+    "Pflugerville"
+  ],
+  "city_match": [
+    "Austin",
+    ", TX\\b",
+    "Round Rock",
+    "Cedar Park"
+  ],
+  "title_stopwords": "austin atx tx",
+  "luma_city": {
+    "name": "Austin",
+    "slug": "austin",
+    "note": "nearest Luma city page to home_city"
+  },
+  "eventbrite_place": "tx--austin",
+  "cerebral_valley_city": "Austin",
+  "include_remote": true,
+  "horizon_days": 42,
+  "interests": {
+    "summary": "AI, tech and builder events",
+    "luma_categories": [
+      "cat-ai",
+      "cat-tech"
+    ],
+    "meetup_queries": [
+      "AI",
+      "LLM",
+      "agents",
+      "startup",
+      "hackathon",
+      "product",
+      "machine learning",
+      "builders",
+      "demo"
+    ],
+    "meetup_category": "292",
+    "eventbrite_slugs": [
+      "science-and-tech--events",
+      "ai"
+    ],
+    "exclude_regex": "\\b(crypto\\w*|web3|blockchain|nft\\w*|defi|bitcoin|ethereum|solana|memecoin\\w*)\\b"
+  },
+  "registration_email": "you@example.com",
+  "work_email": "",
+  "commute_note": "",
+  "priority_commitments": [
+    "job interviews"
+  ],
+  "calendars": {
+    "busy": [
+      "primary"
+    ],
+    "freebusy": [],
+    "off_limits": [],
+    "add_confirmed_to": "primary"
+  },
+  "assistant": {
+    "enabled": false,
+    "name": "",
+    "contact": "",
+    "note": "Optional person who blocks evenings on a shared calendar. Used only when bot_mode assistant_blocks = live."
+  },
+  "overrides_sheet_id": "",
+  "pages": {
+    "calendar": {
+      "canvas_id": "",
+      "url": ""
+    },
+    "runlog": {
+      "canvas_id": "",
+      "url": ""
+    },
+    "ops": {
+      "canvas_id": "",
+      "url": ""
+    }
+  }
+}
